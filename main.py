@@ -54,8 +54,7 @@ while loop:
     player_pos.y = pygame.math.clamp(player_pos.y, 0, HEIGHT - player_size)
 
     player.topleft = player_pos
-    print(direction)
-
+    
     
 
     pygame.draw.rect(screen, (0, 255, 255), player)

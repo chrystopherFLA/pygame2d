@@ -18,24 +18,19 @@ The goal of this project is to build core computer science and game engineering 
 
 - **Language:** Python 3.x
 - **Library:** [Pygame-CE](https://pyga.me) (Community Edition)
-- **Package & Environment Manager:** [uv](https://astral.sh)
+- **Environment Manager:** [uv](https://astral.sh)
 
-## Getting Started
+## How to Run Locally
 
-1. **Clone the repository:**
-   ```bash
-   git clone https://github.com
-   cd pygame2d
-   ```
+Requires Python 3.12+ and [`uv`](https://astral.sh).
 
-2. **Install dependencies and run with `uv`:**
-   ```bash
-   uv sync
-   uv run main.py
-   ```
+```bash
+git clone https://github.com/chrystopherFLA/pygame2d.git
+cd pygame2d
+uv run main.py
+```
 
 ## License
 
 - **Source Code:** Licensed under the [MIT License](LICENSE).
 - **Artwork & Visual Assets:** All original character illustrations, sprites, and comic assets are copyright of the author. All rights reserved.
-# pygame2d
