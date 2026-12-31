@@ -18,12 +18,17 @@ pygame.init()
 screen = pygame.display.set_mode([WIDTH, HEIGHT])
 pygame.display.set_caption("SA")
 
-player_pos = pygame.Vector2(screen.get_width() / 2, screen.get_height() / 2)
+player_pos = pygame.Vector2(0, 0)
 player_size = 40
-player = pygame.Rect(player_pos.x,player_pos.y, player_size, player_size)
-speed = 300
+player = pygame.FRect(player_pos.x,player_pos.y, player_size, player_size)
+on_ground = False
+velocity = pygame.Vector2(0, 0)
+speed  = 300
+gravity = 1200
+MAX_FALL_SPEED = 600
 
-walls = [pygame.Rect(100, 50, 200,30)]
+
+walls = [pygame.FRect(200, 200, 200,30), pygame.FRect(0, 350, 600, 50)]
 wall_color = "blue"
 clock = pygame.time.Clock()
 delta_time = 0
@@ -41,54 +46,58 @@ while loop:
     
 
     screen.fill("purple")
+
+
     
+    velocity.y += gravity * delta_time 
+
 
     keys = pygame.key.get_pressed()
 
-
-    direction = pygame.Vector2(0,0)
-    
-    if keys[pygame.K_w] or keys[pygame.K_UP]:
-        direction.y = -1   
-    if keys[pygame.K_s] or keys[pygame.K_DOWN]:
-        direction.y = 1    
+    velocity.x = 0
     if keys[pygame.K_d] or keys[pygame.K_RIGHT]:
-        direction.x = 1
+        velocity.x = speed
     if keys[pygame.K_a] or keys[pygame.K_LEFT]:
-        direction.x = -1
-
+        velocity.x = -speed
+    if (keys[pygame.K_SPACE] or keys[pygame.K_UP]) and on_ground:
+        velocity.y = -550
+        on_ground = False
     
 
-    if direction.length()  != 0 :
-        direction = direction.normalize()
-
-    player_pos += direction * speed * delta_time
+    player_pos += velocity * delta_time
+    
+    
+    
+    
     player_pos.x = pygame.math.clamp(player_pos.x, 0, WIDTH - player_size)
-    player_pos.y = pygame.math.clamp(player_pos.y, 0, HEIGHT - player_size)
-    
-    
-
     player.x = player_pos.x
     for wall in walls:
-        #if player.colliderect(wall):
-        if collision_check(player, wall):
-            if direction.x < 0 :
+        if player.colliderect(wall):
+        #if collision_check(player, wall):
+            if velocity.x < 0:
                 player.left = wall.right
-            elif direction.x > 0 :
+            elif velocity.x > 0:
                 player.right = wall.left  
-        player_pos.x = player.x
-            
-    player.y = player_pos.y
-    for wall in walls:
-        #if player.colliderect(wall):
-        if collision_check(player, wall):
-            if direction.y < 0 :
-                player.top = wall.bottom
-            elif direction.y > 0 :
-                player.bottom = wall.top  
+            player_pos.x = player.x
 
-        player_pos.y = player.y           
-    
+    player_pos.y = pygame.math.clamp(player_pos.y, 0, HEIGHT - player_size)       
+    player.y = player_pos.y
+    on_ground = False
+    for wall in walls:
+        if player.colliderect(wall):
+        #if collision_check(player, wall):
+            if velocity.y < 0 :
+                player.top = wall.bottom
+                velocity.y = gravity * delta_time
+            elif velocity.y > 0 :
+                player.bottom = wall.top  
+                on_ground = True
+                velocity.y = 0
+            player_pos.y = player.y
+           
+    print(player_pos)
+    print(on_ground)
+    print(velocity.y)
     for wall in walls:
         pygame.draw.rect(screen, "red", wall)
 
