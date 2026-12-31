@@ -21,6 +21,9 @@ pygame.display.set_caption("SA")
 player_pos = pygame.Vector2(0, 0)
 player_size = 40
 player = pygame.FRect(player_pos.x,player_pos.y, player_size, player_size)
+
+COYOTE_TIME = 0.1
+coyote_timer = 0.0
 on_ground = False
 velocity = pygame.Vector2(0, 0)
 speed  = 300
@@ -42,6 +45,9 @@ while loop:
             loop = False
         elif event.type == pygame.KEYDOWN and event.key == pygame.K_ESCAPE:
             loop = False
+        elif event.type == pygame.KEYUP and event.key in (pygame.K_SPACE, pygame.K_UP):
+            if velocity.y < 0:
+                velocity.y *= 0.5
 
     
 
@@ -50,6 +56,7 @@ while loop:
 
     
     velocity.y += gravity * delta_time 
+    velocity.y = pygame.math.clamp(velocity.y, -1000, MAX_FALL_SPEED)
 
 
     keys = pygame.key.get_pressed()
@@ -59,9 +66,10 @@ while loop:
         velocity.x = speed
     if keys[pygame.K_a] or keys[pygame.K_LEFT]:
         velocity.x = -speed
-    if (keys[pygame.K_SPACE] or keys[pygame.K_UP]) and on_ground:
-        velocity.y = -550
+    if (keys[pygame.K_SPACE] or keys[pygame.K_UP]) and coyote_timer > 0 :
+        velocity.y = -650
         on_ground = False
+        coyote_timer = 0
     
 
     player_pos += velocity * delta_time
@@ -94,6 +102,11 @@ while loop:
                 on_ground = True
                 velocity.y = 0
             player_pos.y = player.y
+
+    if on_ground:
+        coyote_timer = COYOTE_TIME
+    else:
+        coyote_timer -= delta_time
            
     print(player_pos)
     print(on_ground)
