@@ -1,4 +1,5 @@
 import pygame
+from entities import player
 
 
 def collision_check(rect1: pygame.Rect, rect2:pygame.Rect):
@@ -8,9 +9,6 @@ def collision_check(rect1: pygame.Rect, rect2:pygame.Rect):
             and rect1.bottom > rect2.top
             )
 
-
-
-
 WIDTH, HEIGHT = 600, 400
 
 pygame.init()
@@ -18,21 +16,16 @@ pygame.init()
 screen = pygame.display.set_mode([WIDTH, HEIGHT])
 pygame.display.set_caption("SA")
 
-player_pos = pygame.Vector2(0, 0)
-player_size = 40
-player = pygame.FRect(player_pos.x,player_pos.y, player_size, player_size)
 
 COYOTE_TIME = 0.1
-coyote_timer = 0.0
-on_ground = False
-velocity = pygame.Vector2(0, 0)
-speed  = 300
 gravity = 1200
 MAX_FALL_SPEED = 600
 
+p1 = player.Player(0, 0, screen, 40, gravity, MAX_FALL_SPEED)
+
 
 walls = [pygame.FRect(200, 200, 200,30), pygame.FRect(0, 350, 600, 50)]
-wall_color = "blue"
+
 clock = pygame.time.Clock()
 delta_time = 0
 
@@ -46,75 +39,53 @@ while loop:
         elif event.type == pygame.KEYDOWN and event.key == pygame.K_ESCAPE:
             loop = False
         elif event.type == pygame.KEYUP and event.key in (pygame.K_SPACE, pygame.K_UP):
-            if velocity.y < 0:
-                velocity.y *= 0.5
+            if p1.vel.y < 0:
+                p1.vel.y *= 0.5
 
     
 
     screen.fill("purple")
 
+    p1.update(300, delta_time,)
 
-    
-    velocity.y += gravity * delta_time 
-    velocity.y = pygame.math.clamp(velocity.y, -1000, MAX_FALL_SPEED)
-
-
-    keys = pygame.key.get_pressed()
-
-    velocity.x = 0
-    if keys[pygame.K_d] or keys[pygame.K_RIGHT]:
-        velocity.x = speed
-    if keys[pygame.K_a] or keys[pygame.K_LEFT]:
-        velocity.x = -speed
-    if (keys[pygame.K_SPACE] or keys[pygame.K_UP]) and coyote_timer > 0 :
-        velocity.y = -650
-        on_ground = False
-        coyote_timer = 0
-    
-
-    player_pos += velocity * delta_time
-    
-    
-    
-    
-    player_pos.x = pygame.math.clamp(player_pos.x, 0, WIDTH - player_size)
-    player.x = player_pos.x
+    p1.pos.x = pygame.math.clamp(p1.pos.x, 0, WIDTH - p1.size)
+    p1.hitbox.x = p1.pos.x
     for wall in walls:
-        if player.colliderect(wall):
+        if p1.hitbox.colliderect(wall):
         #if collision_check(player, wall):
-            if velocity.x < 0:
-                player.left = wall.right
-            elif velocity.x > 0:
-                player.right = wall.left  
-            player_pos.x = player.x
+            if p1.vel.x < 0:
+                p1.hitbox.left = wall.right
+            elif p1.vel.x > 0:
+                p1.hitbox.right = wall.left  
+            p1.pos.x = p1.hitbox.x
 
-    player_pos.y = pygame.math.clamp(player_pos.y, 0, HEIGHT - player_size)       
-    player.y = player_pos.y
-    on_ground = False
+    p1.pos.y = pygame.math.clamp(p1.pos.y, 0, HEIGHT - p1.size)       
+    p1.hitbox.y = p1.pos.y
+    p1.on_ground = False
     for wall in walls:
-        if player.colliderect(wall):
+        if p1.hitbox.colliderect(wall):
         #if collision_check(player, wall):
-            if velocity.y < 0 :
-                player.top = wall.bottom
-                velocity.y = gravity * delta_time
-            elif velocity.y > 0 :
-                player.bottom = wall.top  
-                on_ground = True
-                velocity.y = 0
-            player_pos.y = player.y
+            if p1.vel.y < 0 :
+                p1.hitbox.top = wall.bottom
+                p1.vel.y = gravity * delta_time
+            elif p1.vel.y > 0 :
+                p1.hitbox.bottom = wall.top  
+                p1.on_ground = True
+                p1.vel.y = 0
+            p1.pos.y = p1.hitbox.y
 
-    if on_ground:
-        coyote_timer = COYOTE_TIME
+    if p1.on_ground:
+        p1.coyote_timer = COYOTE_TIME
     else:
-        coyote_timer -= delta_time
+        p1.coyote_timer -= delta_time
            
-    print(player_pos)
-    print(on_ground)
-    print(velocity.y)
+    print(p1.pos)
+    print(p1.on_ground)
+    print(p1.vel.y)
     for wall in walls:
         pygame.draw.rect(screen, "red", wall)
 
-    pygame.draw.rect(screen, (0, 255, 255), player)
+    pygame.draw.rect(screen, (0, 255, 255), p1.hitbox)
 
 
 
